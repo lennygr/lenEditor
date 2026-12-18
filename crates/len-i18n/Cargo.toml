@@ -1,0 +1,14 @@
+[package]
+name = "len-i18n"
+description = "LenEditor translations (Project Fluent); Italian and English at launch"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+fluent-bundle.workspace = true
+unic-langid.workspace = true
+
+[lints]
+workspace = true

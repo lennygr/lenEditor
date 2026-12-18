@@ -1,0 +1,6 @@
+/target
+/dist
+*.lenproj.lock
+.DS_Store
+apps/ios/build/
+apps/ios/*.xcodeproj/xcuserdata/

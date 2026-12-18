@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --workspace
+      - name: Build desktop app (release) and report size
+        shell: bash
+        run: |
+          cargo build -p leneditor --release
+          f=target/release/leneditor; [ -f "$f.exe" ] && f="$f.exe"
+          echo "### Desktop ${{ matrix.os }}: $(du -h "$f" | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Install wasm-bindgen-cli matching Cargo.lock
+        run: |
+          V=$(grep -A1 'name = "wasm-bindgen"$' Cargo.lock | grep version | cut -d'"' -f2)
+          cargo install wasm-bindgen-cli --version "$V" --locked
+      - run: apps/web/build.sh | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Size budget (< 10 MB gzip)
+        run: |
+          s=$(gzip -9c dist/web/leneditor_web_bg.wasm | wc -c)
+          test "$s" -lt 10485760 || { echo "web bundle too large: $s"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: dist/web
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios, aarch64-apple-ios-sim
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build -p len-ffi --release --target aarch64-apple-ios
+      - run: cargo build -p len-ffi --release --target aarch64-apple-ios-sim
+      - run: cargo check -p len-ui --target aarch64-apple-ios

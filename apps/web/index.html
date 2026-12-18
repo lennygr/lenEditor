@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#121214">
+<link rel="manifest" href="manifest.webmanifest">
+<title>LenEditor</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #121214; overflow: hidden; }
+  #leneditor { width: 100vw; height: 100vh; display: block; touch-action: none; }
+</style>
+</head>
+<body>
+<canvas id="leneditor"></canvas>
+<script type="module">
+  import init from "./leneditor_web.js";
+  init();
+</script>
+</body>
+</html>

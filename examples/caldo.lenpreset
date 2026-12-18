@@ -1,0 +1,12 @@
+{
+  "format": "leneditor.preset",
+  "version": 1,
+  "name": "Caldo leggero",
+  "description": "Più caldo e un po' più luminoso",
+  "target": "photo",
+  "steps": [
+    { "command": "photo.develop.temperature", "params": { "value": 15 } },
+    { "command": "photo.develop.exposure", "params": { "value": 0.3 } },
+    { "command": "photo.develop.saturation", "params": { "value": 8 } }
+  ]
+}
