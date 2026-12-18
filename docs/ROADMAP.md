@@ -6,7 +6,7 @@ Fasi: F1 = MVP, F2 = strumenti Pro, F3 = creatività avanzata, F4 = AI generativ
 ## Fase 0 — Fondamenta (questa PR)
 
 - [x] Studio delle Crafting Apps → `docs/CRAFT_ANALYSIS.md`
-- [~] Compilazione FilmCraft/PhotoCraft desktop e web (vedi CRAFT_ANALYSIS §5)
+- [~] Compilazione FilmCraft/PhotoCraft: desktop ✓, web non eseguita (vedi CRAFT_ANALYSIS §5)
 - [~] Spike iOS: preparato (FFI, check di build), prototipo su iPhone da eseguire su Mac → `docs/decisions/0002-ui-ios.md`
 - [x] Verifica web (WebGPU/WebGL2, WebCodecs, memoria Safari) → `docs/decisions/0003-web-iphone.md`
 - [x] SPEC, ARCHITECTURE, ROADMAP, PRESET_FORMAT, CLAUDE.md

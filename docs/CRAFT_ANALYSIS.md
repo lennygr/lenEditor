@@ -68,8 +68,8 @@ Ambiente: container Linux x86_64, 4 core, Rust 1.97 (PhotoCraft scarica 1.100.0 
 
 | Cosa | Risultato |
 |---|---|
-| FilmCraft desktop (`cargo build -p filmcraft`, debug) | BUILD_FILMCRAFT |
-| PhotoCraft desktop (`cargo build -p photocraft`, debug) | BUILD_PHOTOCRAFT |
+| FilmCraft desktop (`cargo build -p filmcraft`, debug) | ✓ riuscita (~33 min a freddo; il primo tentativo è fallito per `libasound2-dev` mancante, dipendenza di sistema ALSA) |
+| PhotoCraft desktop (`cargo build -p photocraft`, debug) | ✓ riuscita (~25 min a freddo, scarica da sé il toolchain 1.100.0) |
 | Build web delle Crafting Apps (`cargo xtask web`) | Non eseguita in Fase 0: la build web di LenEditor (stessa catena eframe + wasm-bindgen) è stata eseguita e verificata, vedi `0003-web-iphone.md` |
 
 Le build desktop su Windows e macOS si eseguono in CI (GitHub Actions) quando si inizia a copiare i crate in `third_party/`.
