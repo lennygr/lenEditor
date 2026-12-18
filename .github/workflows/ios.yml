@@ -93,7 +93,8 @@ jobs:
           sleep 8;  xcrun simctl io "$UDID" screenshot out/1-start.png
           sleep 10; xcrun simctl io "$UDID" screenshot out/2-running.png
           PID=$(pgrep -f 'LenEditor.app/LenEditor' | head -1 || true)
-          [ -n "$PID" ] && footprint "$PID" > out/footprint.txt 2>&1 || true
+          echo "app pid: $PID"
+          [ -n "$PID" ] && { footprint "$PID" > out/footprint.txt 2>&1 || true; head -20 out/footprint.txt; }
           sleep 8;  xcrun simctl io "$UDID" screenshot out/3-end.png
           {
             echo "### Simulatore iPhone 17 Pro"
@@ -103,7 +104,14 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           cat out/app.log out/app.err
+          # Small JPEG copies inline in the log, so they can be read without downloading artifacts.
+          for f in out/*.png; do
+            sips -Z 480 -s format jpeg -s formatOptions 60 "$f" --out "${f%.png}.jpg" >/dev/null
+            echo "SHOT-BEGIN $(basename "$f")"; base64 -i "${f%.png}.jpg" | tr -d '\n'; echo; echo "SHOT-END"
+          done
           grep -q "AUTOTEST done" out/app.log
+          grep -q "PREVIEW created" out/app.log
+          grep -q "PERF fps=" out/app.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

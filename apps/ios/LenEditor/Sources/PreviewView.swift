@@ -22,6 +22,7 @@ final class MetalPreviewUIView: UIView {
             len_preview_resize(p, w, h)
         } else if window != nil {
             preview = len_preview_new(Unmanaged.passUnretained(self).toOpaque(), w, h)
+            print(preview == nil ? "PREVIEW failed \(w)x\(h)" : "PREVIEW created \(w)x\(h)")
             if let (data, pw, ph) = pendingPhoto { upload(data, pw, ph) }
         }
         engine?.dirty = true
@@ -34,6 +35,7 @@ final class MetalPreviewUIView: UIView {
             l.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 120, preferred: 120)
             l.add(to: .main, forMode: .common)
             link = l
+            setNeedsLayout()
         } else if window == nil {
             link?.invalidate()
             link = nil
@@ -41,8 +43,8 @@ final class MetalPreviewUIView: UIView {
     }
 
     @objc private func tick() {
-        guard let p = preview, let engine else { return }
         perf?.displayTick()
+        guard let p = preview, let engine else { return }
         if engine.dirty || continuous {
             if len_preview_render(p, engine.session) {
                 engine.dirty = false

@@ -50,6 +50,7 @@ unsafe fn create(view: NonNull<c_void>, width: u32, height: u32) -> Option<LenPr
             raw_window_handle: raw_window_handle::RawWindowHandle::UiKit(handle),
         })
     }
+    .map_err(|e| eprintln!("len_preview_new: surface: {e}"))
     .ok()?;
     let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
         compatible_surface: Some(&surface),
