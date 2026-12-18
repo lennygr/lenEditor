@@ -30,18 +30,41 @@ pub unsafe extern "C" fn len_preview_new(
     let Some(view) = NonNull::new(ui_view) else {
         return std::ptr::null_mut();
     };
-    match unsafe { create(view, width.max(1), height.max(1)) } {
-        Some(p) => Box::into_raw(Box::new(p)),
-        None => std::ptr::null_mut(),
-    }
+    let result = std::panic::catch_unwind(|| unsafe { create(view, width.max(1), height.max(1)) });
+    let out = match result {
+        Ok(Some(p)) => Box::into_raw(Box::new(p)),
+        Ok(None) => std::ptr::null_mut(),
+        Err(e) => {
+            let msg = e
+                .downcast_ref::<&str>()
+                .map(|s| s.to_string())
+                .or_else(|| e.downcast_ref::<String>().cloned())
+                .unwrap_or_default();
+            log(&format!("panic: {msg}"));
+            std::ptr::null_mut()
+        }
+    };
+    out
+}
+
+/// Diagnostic line on stdout, flushed at once (the CI simulator run collects stdout).
+fn log(msg: &str) {
+    use std::io::Write;
+    let mut out = std::io::stdout().lock();
+    let _ = writeln!(out, "len_preview_new: {msg}");
+    let _ = out.flush();
 }
 
 unsafe fn create(view: NonNull<c_void>, width: u32, height: u32) -> Option<LenPreview> {
+    log(&format!(
+        "backends compiled {:?}",
+        wgpu::Instance::enabled_backend_features()
+    ));
     let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
         backends: wgpu::Backends::METAL,
         ..wgpu::InstanceDescriptor::new_without_display_handle()
     });
-    println!("len_preview_new: {width}x{height}");
+    log(&format!("{width}x{height}"));
     let handle = raw_window_handle::UiKitWindowHandle::new(view);
     let surface = unsafe {
         instance.create_surface_unsafe(wgpu::SurfaceTargetUnsafe::RawHandle {
@@ -51,25 +74,26 @@ unsafe fn create(view: NonNull<c_void>, width: u32, height: u32) -> Option<LenPr
             raw_window_handle: raw_window_handle::RawWindowHandle::UiKit(handle),
         })
     }
-    .map_err(|e| println!("len_preview_new: surface: {e}"))
+    .map_err(|e| log(&format!("surface: {e}")))
     .ok()?;
+    log("surface ok");
     let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
         compatible_surface: Some(&surface),
         ..Default::default()
     }))
-    .map_err(|e| println!("len_preview_new: adapter: {e}"))
+    .map_err(|e| log(&format!("adapter: {e}")))
     .ok()?;
-    println!("len_preview_new: adapter {:?}", adapter.get_info());
+    log(&format!("adapter {:?}", adapter.get_info()));
     // Downlevel limits: the iOS simulator and older iPhones do not reach the WebGPU defaults.
     let desc = wgpu::DeviceDescriptor {
         required_limits: wgpu::Limits::downlevel_defaults().using_resolution(adapter.limits()),
         ..Default::default()
     };
     let (device, queue) = pollster::block_on(adapter.request_device(&desc))
-        .map_err(|e| println!("len_preview_new: device: {e}"))
+        .map_err(|e| log(&format!("device: {e}")))
         .ok()?;
     let Some(mut config) = surface.get_default_config(&adapter, width, height) else {
-        println!("len_preview_new: surface not supported by adapter");
+        log("surface not supported by adapter");
         return None;
     };
     // Prefer a hardware-sRGB format so blending and sampling stay in linear light.
@@ -85,7 +109,7 @@ unsafe fn create(view: NonNull<c_void>, width: u32, height: u32) -> Option<LenPr
     config.present_mode = wgpu::PresentMode::Fifo;
     surface.configure(&device, &config);
     let renderer = DevelopRenderer::new(&device, config.format);
-    println!("len_preview_new: ok, format {:?}", config.format);
+    log(&format!("ok, format {:?}", config.format));
     Some(LenPreview {
         surface,
         device,
