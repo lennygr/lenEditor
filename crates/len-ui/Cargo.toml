@@ -1,0 +1,18 @@
+[package]
+name = "len-ui"
+description = "LenEditor shared egui UI and design system (dark minimal theme)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+len-core.workspace = true
+len-photo.workspace = true
+len-i18n.workspace = true
+egui.workspace = true
+eframe.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

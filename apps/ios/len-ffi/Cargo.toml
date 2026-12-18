@@ -1,0 +1,20 @@
+[package]
+name = "len-ffi"
+description = "LenEditor C ABI for the iOS app (static library). Binding style (UniFFI or egui) is decided by the iOS spike."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+len-core.workspace = true
+len-photo.workspace = true
+len-render.workspace = true
+wgpu.workspace = true
+raw-window-handle = "0.6"
+pollster = "0.4"
+serde_json.workspace = true

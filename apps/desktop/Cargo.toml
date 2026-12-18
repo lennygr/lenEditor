@@ -1,0 +1,15 @@
+[package]
+name = "leneditor"
+description = "LenEditor desktop app (Windows, macOS; Linux for development)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+len-ui.workspace = true
+len-i18n.workspace = true
+eframe = { workspace = true, features = ["accesskit"] }
+
+[lints]
+workspace = true

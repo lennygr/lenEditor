@@ -1,0 +1,9 @@
+"develop.exposure" = "Esposizione";
+"develop.contrast" = "Contrasto";
+"develop.temperature" = "Temperatura";
+"develop.saturation" = "Saturazione";
+"action.open-photo" = "Apri foto";
+"action.undo" = "Annulla";
+"action.redo" = "Ripeti";
+"timeline.title" = "Timeline";
+"perf.continuous" = "Disegna ogni fotogramma (test fps)";

@@ -1,0 +1,19 @@
+[package]
+name = "leneditor-cli"
+description = "LenEditor command line: list commands, validate presets"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "leneditor-cli"
+path = "src/main.rs"
+
+[dependencies]
+len-core.workspace = true
+len-photo.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

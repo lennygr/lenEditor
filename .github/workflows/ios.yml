@@ -1,0 +1,119 @@
+name: iOS app
+
+# Builds the SwiftUI app with the Rust core on a macOS runner and publishes an unsigned
+# .ipa as a workflow artifact. Install it on the iPhone with a sideloading tool that
+# signs it (e.g. AltStore, SideStore, Sideloadly).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+      - uses: Swatinem/rust-cache@v2
+      - name: Rust core (static library)
+        env:
+          IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        run: cargo build -p len-ffi --release --target aarch64-apple-ios
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          cd apps/ios/LenEditor && xcodegen generate
+      - name: Build app (unsigned)
+        working-directory: apps/ios/LenEditor
+        run: |
+          xcodebuild -project LenEditor.xcodeproj -scheme LenEditor -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            SYMROOT="$PWD/build" build | tail -n 40
+          test -d build/Release-iphoneos/LenEditor.app
+      - name: Package .ipa
+        working-directory: apps/ios/LenEditor
+        run: |
+          mkdir -p Payload && cp -R build/Release-iphoneos/LenEditor.app Payload/
+          zip -qry LenEditor.ipa Payload
+          {
+            echo "### iOS app"
+            echo "- .ipa: $(du -h LenEditor.ipa | cut -f1)"
+            echo "- app binary: $(du -h build/Release-iphoneos/LenEditor.app/LenEditor | cut -f1)"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LenEditor-ipa
+          path: apps/ios/LenEditor/LenEditor.ipa
+
+  simulator:
+    # Runs the spike on an iPhone 17 Pro simulator: screenshots + fps/memory log.
+    # Simulator GPU numbers come from the Mac's GPU: indicative only, not a device measurement.
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios-sim
+      - uses: Swatinem/rust-cache@v2
+      - name: Rust core for the simulator
+        env:
+          IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        run: cargo build -p len-ffi --release --target aarch64-apple-ios-sim
+      - name: Build app for the simulator
+        working-directory: apps/ios/LenEditor
+        run: |
+          brew install xcodegen && xcodegen generate
+          xcodebuild -project LenEditor.xcodeproj -scheme LenEditor -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" build | tail -n 20
+      - name: Run on iPhone 17 Pro
+        working-directory: apps/ios/LenEditor
+        run: |
+          set -x
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)["devices"]
+          c=[x for r,l in d.items() if "iOS" in r for x in l if x["name"]=="iPhone 17 Pro"]
+          print(c[-1]["udid"] if c else "")')
+          test -n "$UDID" || { xcrun simctl list devices available; exit 1; }
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" build/Release-iphonesimulator/LenEditor.app
+          mkdir -p out
+          SIMCTL_CHILD_LEN_AUTOTEST=1 xcrun simctl launch --stdout="$PWD/out/app.log" --stderr="$PWD/out/app.err" \
+            "$UDID" io.github.lennygr.leneditor
+          sleep 8;  xcrun simctl io "$UDID" screenshot out/1-start.png
+          sleep 10; xcrun simctl io "$UDID" screenshot out/2-running.png
+          PID=$(pgrep -f 'LenEditor.app/LenEditor' | head -1 || true)
+          echo "app pid: $PID"
+          [ -n "$PID" ] && { footprint "$PID" > out/footprint.txt 2>&1 || true; head -20 out/footprint.txt; }
+          sleep 8;  xcrun simctl io "$UDID" screenshot out/3-end.png
+          {
+            echo "### Simulatore iPhone 17 Pro"
+            echo '```'
+            cat out/app.log
+            grep -iE 'phys_footprint|Footprint' out/footprint.txt || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat out/app.log out/app.err
+          # Small JPEG copies inline in the log, so they can be read without downloading artifacts.
+          for f in out/*.png; do
+            sips -Z 480 -s format jpeg -s formatOptions 60 "$f" --out "${f%.png}.jpg" >/dev/null
+            echo "SHOT-BEGIN $(basename "$f")"; base64 -i "${f%.png}.jpg" | tr -d '\n'; echo; echo "SHOT-END"
+          done
+          grep -q "AUTOTEST done" out/app.log
+          grep -q "PREVIEW created" out/app.log
+          grep -q "PERF fps=" out/app.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator-iphone17pro
+          path: apps/ios/LenEditor/out

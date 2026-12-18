@@ -1,0 +1,5 @@
+LenEditor.xcodeproj/
+build/
+Payload/
+*.ipa
+Sources/Info.plist
