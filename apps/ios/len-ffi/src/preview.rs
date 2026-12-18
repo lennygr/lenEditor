@@ -41,6 +41,7 @@ unsafe fn create(view: NonNull<c_void>, width: u32, height: u32) -> Option<LenPr
         backends: wgpu::Backends::METAL,
         ..wgpu::InstanceDescriptor::new_without_display_handle()
     });
+    println!("len_preview_new: {width}x{height}");
     let handle = raw_window_handle::UiKitWindowHandle::new(view);
     let surface = unsafe {
         instance.create_surface_unsafe(wgpu::SurfaceTargetUnsafe::RawHandle {
@@ -50,7 +51,7 @@ unsafe fn create(view: NonNull<c_void>, width: u32, height: u32) -> Option<LenPr
             raw_window_handle: raw_window_handle::RawWindowHandle::UiKit(handle),
         })
     }
-    .map_err(|e| eprintln!("len_preview_new: surface: {e}"))
+    .map_err(|e| println!("len_preview_new: surface: {e}"))
     .ok()?;
     let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
         compatible_surface: Some(&surface),
@@ -73,6 +74,7 @@ unsafe fn create(view: NonNull<c_void>, width: u32, height: u32) -> Option<LenPr
     config.present_mode = wgpu::PresentMode::Fifo;
     surface.configure(&device, &config);
     let renderer = DevelopRenderer::new(&device, config.format);
+    println!("len_preview_new: ok, format {:?}", config.format);
     Some(LenPreview {
         surface,
         device,
