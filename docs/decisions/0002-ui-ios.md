@@ -27,3 +27,14 @@ SPEC §4.2: confrontare A) egui su iOS con layout touch e B) SwiftUI nativa + co
 
 ## Spike (senza Mac)
 Leo non ha un Mac. L'app iOS si compila su runner macOS di GitHub Actions (`.github/workflows/ios.yml`), che produce un `.ipa` non firmato; Leo lo installa sull'iPhone con il suo strumento di sideload (che lo firma). Fps e memoria si leggono da un indicatore dentro l'app (CADisplayLink e `task_vm_info`), il peso dal `.ipa`. Si misura solo la variante B.
+
+## Risultati spike — simulatore iPhone 17 Pro (GitHub Actions, macOS 26), 2026-12-18
+Test automatico (`LEN_AUTOTEST=1`): foto sintetica 12 MP (4032×3024), anteprima wgpu/Metal disegnata a ogni fotogramma, esposizione mossa dal registro comandi per 20 s.
+| Misura | Valore |
+|---|---|
+| Fps anteprima (ogni fotogramma) | 53–60 (limite del display del simulatore: 60) |
+| Memoria (phys_footprint) | 72 MB massimo con la foto 12 MP caricata |
+| Peso `.ipa` | ~1,8 MB |
+| Cronologia | 600 modifiche dello slider = 1 voce (gesto unito) |
+
+Note: la GPU del simulatore è quella del Mac, quindi gli fps sono indicativi. Correzione trovata: su simulatore (e iPhone vecchi) servono i limiti `downlevel_defaults` di wgpu, con i limiti predefiniti il dispositivo GPU non si crea. Misure su iPhone reale: da fare.
