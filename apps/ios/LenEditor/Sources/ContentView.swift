@@ -42,12 +42,34 @@ struct ContentView: View {
         }
         .background(Color(white: 0.07))
         .safeAreaInset(edge: .top) { toolbar }
+        .task { await autotest() }
         .onChange(of: pickerItem) { _, item in
             Task {
                 guard let data = try? await item?.loadTransferable(type: Data.self) else { return }
                 photo = await Task.detached { LoadedPhoto.decode(data) }.value
             }
         }
+    }
+
+    /// LEN_AUTOTEST=1 (CI on the simulator): 12 MP synthetic photo, every frame drawn,
+    /// exposure and contrast moved through the command registry for 20 s, perf lines on stdout.
+    private func autotest() async {
+        guard ProcessInfo.processInfo.environment["LEN_AUTOTEST"] == "1" else { return }
+        perf.logToConsole = true
+        print("AUTOTEST start")
+        photo = await Task.detached { LoadedPhoto.synthetic() }.value
+        print("AUTOTEST photo loaded")
+        continuous = true
+        engine.beginGesture()
+        for i in 0..<600 {
+            let t = Float(i) / 30
+            engine.set(.exposure, 1.5 * sin(t))
+            engine.set(.contrast, 40 * cos(t / 2))
+            try? await Task.sleep(nanoseconds: 33_000_000)
+        }
+        engine.endGesture()
+        print("AUTOTEST done history=\(engine.historyCount)")
+        fflush(stdout)
     }
 
     private var toolbar: some View {

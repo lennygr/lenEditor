@@ -38,6 +38,8 @@ targets:
         SWIFT_OBJC_BRIDGING_HEADER: Sources/LenEditor-Bridging-Header.h
         HEADER_SEARCH_PATHS: $(PROJECT_DIR)/../len-ffi/include
         LIBRARY_SEARCH_PATHS: $(PROJECT_DIR)/../../../target/aarch64-apple-ios/release
+        "LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]": $(PROJECT_DIR)/../../../target/aarch64-apple-ios-sim/release
+        "ARCHS[sdk=iphonesimulator*]": arm64
         OTHER_LDFLAGS: -llen_ffi -framework Metal -framework QuartzCore
         ENABLE_BITCODE: NO
         DEAD_CODE_STRIPPING: YES

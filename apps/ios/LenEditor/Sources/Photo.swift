@@ -31,4 +31,20 @@ struct LoadedPhoto {
         guard let ptr = ctx.data else { return nil }
         return LoadedPhoto(rgba: Data(bytes: ptr, count: w * h * 4), width: UInt32(w), height: UInt32(h))
     }
+
+    /// Procedural test photo (no bundled media) for the automated spike run.
+    static func synthetic(width: Int = 4032, height: Int = 3024) -> LoadedPhoto {
+        var bytes = [UInt8](repeating: 255, count: width * height * 4)
+        for y in 0..<height {
+            let v = Double(y) / Double(height)
+            for x in 0..<width {
+                let u = Double(x) / Double(width)
+                let i = (y * width + x) * 4
+                bytes[i] = UInt8(255 * u)
+                bytes[i + 1] = UInt8(255 * (1 - v))
+                bytes[i + 2] = UInt8(255 * (0.5 + 0.5 * sin(20 * u) * cos(14 * v)))
+            }
+        }
+        return LoadedPhoto(rgba: Data(bytes), width: UInt32(width), height: UInt32(height))
+    }
 }
