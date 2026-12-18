@@ -57,10 +57,21 @@ unsafe fn create(view: NonNull<c_void>, width: u32, height: u32) -> Option<LenPr
         compatible_surface: Some(&surface),
         ..Default::default()
     }))
+    .map_err(|e| println!("len_preview_new: adapter: {e}"))
     .ok()?;
-    let (device, queue) =
-        pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor::default())).ok()?;
-    let mut config = surface.get_default_config(&adapter, width, height)?;
+    println!("len_preview_new: adapter {:?}", adapter.get_info());
+    // Downlevel limits: the iOS simulator and older iPhones do not reach the WebGPU defaults.
+    let desc = wgpu::DeviceDescriptor {
+        required_limits: wgpu::Limits::downlevel_defaults().using_resolution(adapter.limits()),
+        ..Default::default()
+    };
+    let (device, queue) = pollster::block_on(adapter.request_device(&desc))
+        .map_err(|e| println!("len_preview_new: device: {e}"))
+        .ok()?;
+    let Some(mut config) = surface.get_default_config(&adapter, width, height) else {
+        println!("len_preview_new: surface not supported by adapter");
+        return None;
+    };
     // Prefer a hardware-sRGB format so blending and sampling stay in linear light.
     let caps = surface.get_capabilities(&adapter);
     if let Some(f) = caps
