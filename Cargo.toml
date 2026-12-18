@@ -31,6 +31,7 @@ unic-langid = { version = "0.9", features = ["macros"] }
 egui = "0.37"
 eframe = { version = "0.37", default-features = false, features = ["wgpu", "default_fonts", "persistence", "x11", "wayland"] }
 wasm-bindgen = "0.2"
+wgpu = "30"
 wasm-bindgen-futures = "0.4"
 web-sys = "0.3"
 

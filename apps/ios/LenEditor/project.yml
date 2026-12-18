@@ -1,0 +1,43 @@
+# XcodeGen spec: `xcodegen` creates LenEditor.xcodeproj (not committed).
+# The Rust static library must be built first:
+#   cargo build -p len-ffi --release --target aarch64-apple-ios
+name: LenEditor
+options:
+  bundleIdPrefix: io.github.lennygr
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  LenEditor:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - Resources
+    info:
+      path: Sources/Info.plist
+      properties:
+        CFBundleDisplayName: LenEditor
+        CFBundleShortVersionString: "0.0.1"
+        CFBundleVersion: "1"
+        CFBundleDevelopmentRegion: it
+        CFBundleLocalizations: [it, en]
+        UILaunchScreen: {}
+        UIRequiresFullScreen: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSPhotoLibraryUsageDescription: LenEditor apre le foto che scegli per modificarle. Gli originali non vengono modificati.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.lennygr.leneditor
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/LenEditor-Bridging-Header.h
+        HEADER_SEARCH_PATHS: $(PROJECT_DIR)/../len-ffi/include
+        LIBRARY_SEARCH_PATHS: $(PROJECT_DIR)/../../../target/aarch64-apple-ios/release
+        OTHER_LDFLAGS: -llen_ffi -framework Metal -framework QuartzCore
+        ENABLE_BITCODE: NO
+        DEAD_CODE_STRIPPING: YES

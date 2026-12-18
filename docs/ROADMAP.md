@@ -7,7 +7,8 @@ Fasi: F1 = MVP, F2 = strumenti Pro, F3 = creatività avanzata, F4 = AI generativ
 
 - [x] Studio delle Crafting Apps → `docs/CRAFT_ANALYSIS.md`
 - [~] Compilazione FilmCraft/PhotoCraft: desktop ✓, web non eseguita (vedi CRAFT_ANALYSIS §5)
-- [~] Spike iOS: preparato (FFI, check di build), prototipo su iPhone da eseguire su Mac → `docs/decisions/0002-ui-ios.md`
+- [x] Decisione UI iOS: B, SwiftUI + core Rust → `docs/decisions/0002-ui-ios.md`
+- [~] Spike iOS: app SwiftUI (foto, slider con anteprima wgpu/Metal, mini-timeline, misure fps/memoria) compilata in CI come `.ipa`; misure sul dispositivo da raccogliere
 - [x] Verifica web (WebGPU/WebGL2, WebCodecs, memoria Safari) → `docs/decisions/0003-web-iphone.md`
 - [x] SPEC, ARCHITECTURE, ROADMAP, PRESET_FORMAT, CLAUDE.md
 - [x] Workspace, CI di base, traduzioni it/en, tema scuro, registro comandi con undo/redo

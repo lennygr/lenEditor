@@ -1,0 +1,54 @@
+name: iOS app
+
+# Builds the SwiftUI app with the Rust core on a macOS runner and publishes an unsigned
+# .ipa as a workflow artifact. Install it on the iPhone with a sideloading tool that
+# signs it (e.g. AltStore, SideStore, Sideloadly).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+      - uses: Swatinem/rust-cache@v2
+      - name: Rust core (static library)
+        env:
+          IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        run: cargo build -p len-ffi --release --target aarch64-apple-ios
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          cd apps/ios/LenEditor && xcodegen generate
+      - name: Build app (unsigned)
+        working-directory: apps/ios/LenEditor
+        run: |
+          xcodebuild -project LenEditor.xcodeproj -scheme LenEditor -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            SYMROOT="$PWD/build" build | tail -n 40
+          test -d build/Release-iphoneos/LenEditor.app
+      - name: Package .ipa
+        working-directory: apps/ios/LenEditor
+        run: |
+          mkdir -p Payload && cp -R build/Release-iphoneos/LenEditor.app Payload/
+          zip -qry LenEditor.ipa Payload
+          {
+            echo "### iOS app"
+            echo "- .ipa: $(du -h LenEditor.ipa | cut -f1)"
+            echo "- app binary: $(du -h build/Release-iphoneos/LenEditor.app/LenEditor | cut -f1)"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LenEditor-ipa
+          path: apps/ios/LenEditor/LenEditor.ipa

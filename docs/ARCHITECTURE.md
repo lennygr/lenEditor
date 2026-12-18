@@ -32,14 +32,14 @@ Un crate può dipendere solo da crate di strati più bassi. Nessun crate sotto `
 Oggi il registro è generico sul tipo di documento (`Registry<D>`). In Fase 1 il documento diventa il progetto `.lenproj` (foto + timeline) e i comandi agiscono su un suo nodo.
 
 ## Flusso di una modifica
-UI (slider) → `Registry::build` → `History::execute` → documento aggiornato → render (CPU oggi, wgpu in Fase 1) → anteprima.
+UI (slider) → `Registry::build` → `History::execute` → documento aggiornato → render (`len-render`, wgpu; su iOS su un `CAMetalLayer`) → anteprima. Il test `len-render/tests/golden.rs` verifica che il risultato GPU coincida con `len_photo::develop_pixel`.
 
 ## Piattaforme
 | Piattaforma | Ingresso | Stato Fase 0 |
 |---|---|---|
 | Windows, macOS (e Linux per sviluppo) | `apps/desktop` (eframe + wgpu) | Si avvia (verificato su Linux); build Windows/macOS in CI |
 | Browser | `apps/web` (wasm + `eframe::WebRunner`) | Si avvia in Chromium; 2,35 MB gzip |
-| iPhone/iPad | `apps/ios` (libreria statica `len-ffi` + app Xcode) | Libreria compila per iOS; UI da decidere (decisione 0002) |
+| iPhone/iPad | `apps/ios/LenEditor` (SwiftUI, progetto generato con XcodeGen) + `apps/ios/len-ffi` (libreria statica, API C in `include/len_ffi.h`) | Spike: `.ipa` non firmato da GitHub Actions (`ios.yml`) |
 | CLI | `apps/cli` | `commands`, `check-preset` |
 
 ## Test

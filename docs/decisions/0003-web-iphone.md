@@ -1,6 +1,6 @@
 # 0003 — Cosa fa la versione web, anche su iPhone
 
-- Stato: **proposta**
+- Stato: **accettata** (Leo, 2026-12-18)
 - Data: 2026-12-18
 
 ## Verifiche eseguite in Fase 0

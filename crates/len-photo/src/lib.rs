@@ -172,6 +172,16 @@ pub fn register(r: &mut Registry<DevelopSettings>) {
     r.register(develop_spec!(DevelopParam::Saturation, -100.0, 100.0));
 }
 
+/// Procedural demo image in linear light, `u`/`v` in 0..1. Used where no photo is loaded
+/// (no bundled media) and by the GPU-vs-CPU golden test. The WGSL twin is in len-render.
+pub fn demo_pixel(u: f32, v: f32) -> [f32; 3] {
+    [
+        0.02 + 0.5 * u * u,
+        0.05 + 0.3 * (1.0 - v),
+        0.08 + 0.4 * v * (1.0 - u),
+    ]
+}
+
 /// CPU reference: applies `s` to one linear-light RGB pixel. The GPU path
 /// (len-render, wgpu) must match this within tolerance in golden tests.
 pub fn develop_pixel(s: &DevelopSettings, rgb: [f32; 3]) -> [f32; 3] {

@@ -736,7 +736,7 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "parking_lot",
  "percent-encoding",
- "pollster",
+ "pollster 1.0.3",
  "profiling",
  "raw-window-handle",
  "ron",
@@ -1562,7 +1562,11 @@ version = "0.0.1"
 dependencies = [
  "len-core",
  "len-photo",
+ "len-render",
+ "pollster 0.4.0",
+ "raw-window-handle",
  "serde_json",
+ "wgpu",
 ]
 
 [[package]]
@@ -1597,6 +1601,12 @@ version = "0.0.1"
 [[package]]
 name = "len-render"
 version = "0.0.1"
+dependencies = [
+ "bytemuck",
+ "len-photo",
+ "pollster 0.4.0",
+ "wgpu",
+]
 
 [[package]]
 name = "len-text"
@@ -2423,6 +2433,12 @@ dependencies = [
  "rustix 1.1.6",
  "windows-sys 0.101.0",
 ]
+
+[[package]]
+name = "pollster"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2f3a9f18d041e6d0e102a0a46750538147e5e8992d3b4873aaafee2520b00ce3"
 
 [[package]]
 name = "pollster"

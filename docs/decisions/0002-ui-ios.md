@@ -1,6 +1,6 @@
 # 0002 — Interfaccia iPhone/iPad: egui (A) o SwiftUI + core Rust (B)
 
-- Stato: **aperta — serve un Mac per lo spike misurato**
+- Stato: **accettata: B (SwiftUI + core Rust)**, approvata da Leo il 2026-12-18; misure dello spike da riportare qui
 - Data: 2026-12-18
 
 ## Contesto
@@ -25,5 +25,5 @@ SPEC §4.2: confrontare A) egui su iOS con layout touch e B) SwiftUI nativa + co
 ## Proposta
 **B (SwiftUI + core Rust)**, perché la SPEC chiede una UX touch stile CapCut, Apple Pencil, accesso alle Foto e VoiceOver: sono i punti dove A è più debole. Il costo è una UI iOS separata, contenuto perché tutta la logica (comandi, render, codec) resta nel core Rust.
 
-## Per chiudere la decisione
-Eseguire lo spike su un Mac con Xcode e un iPhone (anche via GitHub Actions per la build, ma le misure vanno fatte sul dispositivo): stesso prototipo nelle due varianti, misurare fps durante lo slider e lo scorrimento timeline, memoria (Instruments) e peso `.ipa`.
+## Spike (senza Mac)
+Leo non ha un Mac. L'app iOS si compila su runner macOS di GitHub Actions (`.github/workflows/ios.yml`), che produce un `.ipa` non firmato; Leo lo installa sull'iPhone con il suo strumento di sideload (che lo firma). Fps e memoria si leggono da un indicatore dentro l'app (CADisplayLink e `task_vm_info`), il peso dal `.ipa`. Si misura solo la variante B.

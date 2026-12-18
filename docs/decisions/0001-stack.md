@@ -1,6 +1,6 @@
 # 0001 — Stack tecnico di base
 
-- Stato: **proposta** (da approvare da Leo)
+- Stato: **accettata** (Leo, 2026-12-18)
 - Data: 2026-12-18
 
 ## Contesto

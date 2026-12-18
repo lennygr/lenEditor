@@ -211,12 +211,7 @@ fn render_demo(s: &DevelopSettings, w: usize, h: usize) -> ColorImage {
         for x in 0..w {
             let u = x as f32 / w as f32;
             let v = y as f32 / h as f32;
-            let lin = [
-                0.02 + 0.5 * u * u,
-                0.05 + 0.3 * (1.0 - v),
-                0.08 + 0.4 * v * (1.0 - u),
-            ];
-            let o = len_photo::develop_pixel(s, lin);
+            let o = len_photo::develop_pixel(s, len_photo::demo_pixel(u, v));
             px.push(Color32::from_rgb(enc(o[0]), enc(o[1]), enc(o[2])));
         }
     }

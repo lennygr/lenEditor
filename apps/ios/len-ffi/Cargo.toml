@@ -13,4 +13,8 @@ crate-type = ["staticlib", "rlib"]
 [dependencies]
 len-core.workspace = true
 len-photo.workspace = true
+len-render.workspace = true
+wgpu.workspace = true
+raw-window-handle = "0.6"
+pollster = "0.4"
 serde_json.workspace = true
