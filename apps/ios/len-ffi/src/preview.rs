@@ -31,7 +31,7 @@ pub unsafe extern "C" fn len_preview_new(
         return std::ptr::null_mut();
     };
     let result = std::panic::catch_unwind(|| unsafe { create(view, width.max(1), height.max(1)) });
-    let out = match result {
+    match result {
         Ok(Some(p)) => Box::into_raw(Box::new(p)),
         Ok(None) => std::ptr::null_mut(),
         Err(e) => {
@@ -43,8 +43,7 @@ pub unsafe extern "C" fn len_preview_new(
             log(&format!("panic: {msg}"));
             std::ptr::null_mut()
         }
-    };
-    out
+    }
 }
 
 /// Diagnostic line on stdout, flushed at once (the CI simulator run collects stdout).
